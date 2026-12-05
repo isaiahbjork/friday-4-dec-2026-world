@@ -115,6 +115,7 @@ def page():
     col2 = "".join(brief_line(b) for b in S.BRIEFS[half:])
     nums = "".join(f'<div class="num"><div class="nv" style="color:{c}">{esc(v)}</div><div class="nc">{esc(cap)}</div></div>'
                    for v, cap, c in S.NUMBERS)
+    clock = "".join(f'<div class="tk"><b>{t}</b>{esc(e)}</div>' for t, e in S.TIMELINE)
     legend = " ".join(f'{badge(k)} <span class="lg">{esc(t)}</span>' for k, t in S.LEGEND)
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -122,9 +123,9 @@ html, body {{ width: 1024px; height: 1024px; overflow: hidden; background: {PAPE
 body {{ font-family: "Avenir Next", "Helvetica Neue", sans-serif; color: {INK}; -webkit-font-smoothing: antialiased; }}
 b {{ font-weight: 700; }}
 .mast {{ background: {INK}; color: #fff; height: 108px; padding: 8px 16px 0 16px; position: relative; border-bottom: 4px solid {RED}; }}
-.mast .k {{ font: 600 11.5px/1 "Avenir Next Condensed", sans-serif; letter-spacing: 1.6px; color: {GOLD}; }}
+.mast .k {{ font: 700 13px/1 "Avenir Next Condensed", sans-serif; letter-spacing: 1.2px; color: {GOLD}; }}
 .mast .t {{ font: 700 50px/1.02 ui-serif, "New York", Georgia, serif; letter-spacing: -0.5px; margin-top: 3px; }}
-.mast .s {{ font: 500 13.6px/1 "Avenir Next Condensed", sans-serif; color: #e7ecf5; margin-top: 6px; white-space: nowrap; }}
+.mast .s {{ font: 600 14.4px/1 "Avenir Next Condensed", sans-serif; color: #e7ecf5; margin-top: 6px; white-space: nowrap; }}
 .mast .s b {{ color: #ff8a8a; font-weight: 700; }}
 .mast .r {{ position: absolute; right: 16px; top: 9px; text-align: right; }}
 .mast .r .big {{ font: 700 36px/1 ui-serif, Georgia, serif; }}
@@ -136,6 +137,10 @@ b {{ font-weight: 700; }}
 .nv {{ font: 700 20px/1 ui-serif, Georgia, serif; white-space: nowrap; }}
 .nc {{ font: 500 10.6px/1.15 "Avenir Next Condensed", sans-serif; color: #4a5468; margin-top: 3px; }}
 .row {{ display: flex; gap: 7px; margin-top: 7px; }}
+.clock {{ display: flex; height: 24px; margin-top: 5px; background: {CARD}; border: 1px solid #d9cfbd; align-items: center; }}
+.clock .lab {{ width: 116px; height: 100%; background: {INK}; color: {GOLD}; font: 700 10.8px/24px "Avenir Next Condensed", sans-serif; letter-spacing: 0.6px; padding: 0 7px; flex: none; white-space: nowrap; }}
+.tk {{ flex: 1; font: 500 11.2px/1 "Avenir Next Condensed", sans-serif; color: #2b3447; white-space: nowrap; padding: 0 0 0 9px; border-left: 1px solid #e3dac9; overflow: hidden; }}
+.tk b {{ color: {RED}; margin-right: 3px; }}
 .card {{ background: {CARD}; border: 1px solid #d9cfbd; flex: 1; display: flex; flex-direction: column; overflow: hidden; }}
 .pic {{ position: relative; overflow: hidden; border-bottom: 1px solid #d9cfbd; }}
 .pic svg {{ display: block; }}
@@ -155,7 +160,7 @@ b {{ font-weight: 700; }}
 .small .body {{ padding: 4px 6px 4px 7px; }}
 .small .kick {{ font-size: 9.8px; letter-spacing: 0.5px; }}
 .small .hl {{ font: 700 14.2px/1.1 ui-serif, Georgia, serif; margin-top: 3px; max-height: 32px; overflow: hidden; }}
-.small .dt {{ font: 400 10.6px/1.22 "Avenir Next Condensed", "Avenir Next", sans-serif; color: #2b3447; margin-top: 3px; max-height: 26px; overflow: hidden; }}
+.small .dt {{ font: 500 11.2px/1.18 "Avenir Next Condensed", "Avenir Next", sans-serif; color: #2b3447; margin-top: 3px; max-height: 26px; overflow: hidden; }}
 .small .src {{ font-size: 9.4px; }}
 .small .cert {{ font-size: 8.8px; padding: 2px 3px 1px; }}
 .bottom {{ display: flex; gap: 7px; margin-top: 7px; }}
@@ -165,17 +170,17 @@ b {{ font-weight: 700; }}
 .mapbox svg {{ display: block; }}
 .mapkey {{ font: 500 9.8px/1 "Avenir Next Condensed", sans-serif; color: #4a5468; margin-top: 4px; display: flex; gap: 7px; }}
 .mapkey i {{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 2px; vertical-align: -0.5px; }}
-.also {{ flex: 1; background: {INK}; color: #fff; padding: 6px 10px 4px; }}
-.also .boxh {{ color: {GOLD}; }}
-.also .boxh span {{ color: #c9d2e3; font-weight: 500; }}
+.also {{ flex: 1; background: {CARD}; color: {INK}; border: 1px solid #d9cfbd; border-top: 3px solid {INK}; padding: 5px 10px 4px; }}
+.also .boxh {{ color: {INK}; }}
+.also .boxh span {{ color: #5a6376; font-weight: 500; }}
 .cols {{ display: flex; gap: 12px; }}
 .col {{ flex: 1; min-width: 0; }}
-.bl {{ display: flex; font: 500 11.8px/1.12 "Avenir Next Condensed", sans-serif; white-space: nowrap; overflow: hidden; margin-bottom: 1px; }}
-.bn {{ width: 17px; flex: none; color: {GOLD}; font-weight: 700; }}
-.bp {{ flex: none; font-weight: 700; margin-right: 5px; filter: brightness(1.9) saturate(0.8); }}
-.bt {{ overflow: hidden; text-overflow: clip; color: #eef2f8; }}
-.bt b {{ color: #fff; }}
-.bc {{ font-size: 9.5px; font-weight: 700; letter-spacing: 0.5px; filter: brightness(1.6); }}
+.bl {{ display: flex; font: 500 13.4px/1.18 "Avenir Next Condensed", sans-serif; white-space: nowrap; overflow: hidden; margin-bottom: 1.4px; }}
+.bn {{ width: 20px; flex: none; color: {RED}; font-weight: 700; }}
+.bp {{ flex: none; font-weight: 700; margin-right: 5px; filter: brightness(0.8); }}
+.bt {{ overflow: hidden; text-overflow: clip; color: #1c2536; }}
+.bt b {{ color: {INK}; }}
+.bc {{ font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }}
 .check {{ margin-top: 7px; background: #fbeceb; border: 1px solid #e7b9b6; padding: 4px 9px 3px; font: 500 11.2px/1.25 "Avenir Next Condensed", sans-serif; color: #3b2a2a; }}
 .check b {{ color: {RED}; letter-spacing: 0.6px; margin-right: 4px; }}
 .legend {{ margin-top: 5px; font: 500 10.5px/1 "Avenir Next Condensed", sans-serif; color: #4a5468; display: flex; align-items: center; gap: 5px; }}
@@ -190,6 +195,7 @@ b {{ font-weight: 700; }}
 </div>
 <div class="wrap">
   <div class="nums"><div class="lab">{S.NUM_LABEL}</div>{nums}</div>
+  <div class="clock fit"><div class="lab">HOUR BY HOUR, UTC</div>{clock}</div>
   <div class="row" style="height:262px">{''.join(lead_card(s) for s in leads)}</div>
   <div class="row" style="height:146px">{''.join(small_card(s) for s in smalls[:6])}</div>
   <div class="row" style="height:146px">{''.join(small_card(s) for s in smalls[6:12])}</div>
@@ -204,7 +210,7 @@ b {{ font-weight: 700; }}
 </div>
 <script>
 const bad = [];
-document.querySelectorAll('.fit, .bl, .src, .s, .nc').forEach((el, i) => {{
+document.querySelectorAll('.fit, .bl, .tk, .nc').forEach((el, i) => {{
   if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
     bad.push((el.className + ': ' + el.textContent.trim().slice(0, 70)));
 }});
