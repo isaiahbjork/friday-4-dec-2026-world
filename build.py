@@ -73,7 +73,7 @@ def picture(st, w, h):
 def lead_card(st):
     why = f'<div class="why fit"><b>WHY IT MATTERS</b> {rich(st["why"])}</div>' if st.get("why") else ""
     return f"""<div class="card lead">
-  {picture(st, 330, 94)}
+  {picture(st, 330, getattr(S, "LEAD_PIC", 94))}
   <div class="body">
     <div class="kick" style="color:{CONT[st['cont']]}">{esc(st['kicker'])}</div>
     <div class="hl fit">{esc(st['head'])}</div>
@@ -86,7 +86,7 @@ def lead_card(st):
 
 def small_card(st):
     return f"""<div class="card small">
-  {picture(st, 160, 50)}
+  {picture(st, 160, getattr(S, "SMALL_PIC", 50))}
   <div class="body">
     <div class="kick" style="color:{CONT[st['cont']]}">{esc(st['kicker'])}</div>
     <div class="hl fit">{esc(st['head'])}</div>
@@ -110,12 +110,15 @@ def page():
     conts = sorted({s["cont"] for s in S.DRAWN + S.BRIEFS} - {"global"})
     pins = [(s["n"], s["pin"][0], s["pin"][1], s["cont"]) for s in S.DRAWN if s.get("pin")]
     mapsvg = worldmap.map_svg(pins, S.MAP_W, S.MAP_H, MAP_COLORS)
-    half = (len(S.BRIEFS) + 1) // 2
-    col1 = "".join(brief_line(b) for b in S.BRIEFS[:half])
-    col2 = "".join(brief_line(b) for b in S.BRIEFS[half:])
-    nums = "".join(f'<div class="num"><div class="nv" style="color:{c}">{esc(v)}</div><div class="nc">{esc(cap)}</div></div>'
-                   for v, cap, c in S.NUMBERS)
+    ncol = getattr(S, "BRIEF_COLS", 2)
+    per = (len(S.BRIEFS) + ncol - 1) // ncol
+    cols = "".join(f'<div class="col">{"".join(brief_line(b) for b in S.BRIEFS[i * per:(i + 1) * per])}</div>' for i in range(ncol))
+    show_map = getattr(S, "SHOW_MAP", True)
+    nums = "".join(f'<div class="num"><div class="nv" style="color:{c}">{esc(v)}<sup>{k}</sup></div><div class="nc">{esc(cap)}</div></div>'
+                   for v, cap, c, k in S.NUMBERS)
     clock = "".join(f'<div class="tk"><b>{t}</b>{esc(e)}</div>' for t, e in S.TIMELINE)
+    mapbox = (f'<div class="mapbox"><div class="boxh">WHERE IT HAPPENED <span>PIN = STORY NUMBER</span></div>{mapsvg}'
+              f'<div class="mapkey">{"".join(f"<span><i style=\'background:{CONT[c]}\'></i>{n}</span>" for c, n in S.MAPKEY)}</div></div>')
     legend = " ".join(f'{badge(k)} <span class="lg">{esc(t)}</span>' for k, t in S.LEGEND)
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -135,6 +138,7 @@ b {{ font-weight: 700; }}
 .nums .lab {{ width: 86px; background: {RED}; color: #fff; font: 700 12px/1.15 "Avenir Next Condensed", sans-serif; letter-spacing: 0.8px; display: flex; align-items: center; padding: 0 9px; }}
 .num {{ flex: 1; padding: 5px 7px 0 9px; border-left: 1px solid #e3dac9; }}
 .nv {{ font: 700 20px/1 ui-serif, Georgia, serif; white-space: nowrap; }}
+.nv sup {{ font: 700 10px/1 "Avenir Next", sans-serif; color: #6b7280; margin-left: 2px; vertical-align: 7px; }}
 .nc {{ font: 500 10.6px/1.15 "Avenir Next Condensed", sans-serif; color: #4a5468; margin-top: 3px; }}
 .row {{ display: flex; gap: 7px; margin-top: 7px; }}
 .clock {{ display: flex; height: 24px; margin-top: 5px; background: {CARD}; border: 1px solid #d9cfbd; align-items: center; }}
@@ -196,14 +200,13 @@ b {{ font-weight: 700; }}
 <div class="wrap">
   <div class="nums"><div class="lab">{S.NUM_LABEL}</div>{nums}</div>
   <div class="clock fit"><div class="lab">HOUR BY HOUR, UTC</div>{clock}</div>
-  <div class="row" style="height:262px">{''.join(lead_card(s) for s in leads)}</div>
-  <div class="row" style="height:146px">{''.join(small_card(s) for s in smalls[:6])}</div>
-  <div class="row" style="height:146px">{''.join(small_card(s) for s in smalls[6:12])}</div>
+  <div class="row" style="height:{getattr(S, 'LEAD_ROW', 262)}px">{''.join(lead_card(s) for s in leads)}</div>
+  <div class="row" style="height:{getattr(S, 'SMALL_ROW', 146)}px">{''.join(small_card(s) for s in smalls[:6])}</div>
+  <div class="row" style="height:{getattr(S, 'SMALL_ROW', 146)}px">{''.join(small_card(s) for s in smalls[6:12])}</div>
   <div class="bottom" style="height:{S.BOTTOM_H}px">
-    <div class="mapbox"><div class="boxh">WHERE IT HAPPENED <span>PIN = STORY NUMBER</span></div>{mapsvg}
-      <div class="mapkey">{''.join(f'<span><i style="background:{CONT[c]}"></i>{n}</span>' for c, n in S.MAPKEY)}</div></div>
+    {mapbox if show_map else ""}
     <div class="also"><div class="boxh">ALSO ON FRIDAY 4 DECEMBER <span>stories {len(S.DRAWN) + 1}–{n_total}</span></div>
-      <div class="cols"><div class="col">{col1}</div><div class="col">{col2}</div></div></div>
+      <div class="cols">{cols}</div></div>
   </div>
   <div class="check fit"><b>DATE CHECK</b>{rich(S.DATE_CHECK)}</div>
   <div class="legend">{legend}<span class="right">{esc(S.FOOTNOTE)}</span></div>

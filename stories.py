@@ -6,26 +6,26 @@ portal and country pages, Al Jazeera's dated sitemap, Reuters, AP, AFP, BBC, BLS
 
 KICKER = "THE WORLD IN ONE DAY  ·  EVERY STORY DATED FRIDAY 4 DECEMBER"
 DATE_TITLE = "Friday 4 December 2026"
-SUBLINE = ("<b>US F-16 down near Hormuz</b> · Kyiv mourns 13 · Papua toll 62 · "
-           "US jobs −6,000 · AI-stock rout · Bitcoin under $50,000 · China tunnel fire")
+SUBLINE = ("<b>A US jet lost near Hormuz</b>, Kyiv in mourning, deadly unrest in Papua and an AI-stock rout "
+           "from Seoul to Wall Street")
 RIGHT1 = "ALL DATED FRI 4 DEC 2026"
 RIGHT2 = "{conts} CONTINENTS · {drawn} DRAWN · TIMES UTC"
 NUM_LABEL = "FRIDAY IN<br>NUMBERS"
 
-NUMBERS = [  # value, caption, colour
-    ("−6,000", "US jobs lost in November", "#c8202e"),
-    ("−5.0%", "KOSPI, Seoul, in one day", "#c8202e"),
-    ("$48,500", "Bitcoin by Friday night, −8%", "#c8202e"),
-    ("62", "dead in Papua unrest", "#14213a"),
-    ("26", "killed in China tunnel fire", "#14213a"),
-    ("6.00%", "India repo rate, up 0.50", "#14213a"),
-    ("41.7°C", "Sydney Airport, fire bans", "#c8202e"),
+NUMBERS = [  # value, caption, colour, story number
+    ("−6,000", "US jobs lost in November", "#c8202e", 4),
+    ("−5.01%", "KOSPI close, Seoul", "#c8202e", 5),
+    ("$48,500", "Bitcoin by Friday night, −8%", "#c8202e", 6),
+    ("62", "dead in Papua unrest", "#14213a", 3),
+    ("26", "killed in China tunnel fire", "#14213a", 7),
+    ("6.00%", "India repo rate, up 0.50", "#14213a", 9),
+    ("41.7°C", "Sydney Airport, fire bans", "#c8202e", 15),
 ]
 
 # continent keys: europe, mideast, asia, americas, africa, oceania, global
 DRAWN = [
     dict(n=1, scene="hormuz", flag="PILOT RESCUED", cont="mideast", kicker="Iran war · Strait of Hormuz",
-         head="US F-16 goes down near the Strait of Hormuz",
+         head="US F-16 lost near Hormuz; cause not yet known",
          detail="CENTCOM confirms the loss; the pilot ejected off Oman and a drone boat picked him up. "
                 "Iran's Mehr agency claimed a shoot-down, then withdrew it.",
          why="A fifth of the world's oil passes through the strait. The cause is under investigation.",
@@ -48,7 +48,7 @@ DRAWN = [
          src="BLS · 13:30 UTC", cert="OFFICIAL", pin=(-80.0, 37.5)),
     dict(n=5, scene="selloff", flag="KOSPI −5%", cont="global", kicker="Markets · AI",
          head="AI stocks slide around the world",
-         detail="KOSPI −5.0%, Nasdaq −2.4% on a WSJ report of weak OpenAI sales.",
+         detail="KOSPI −5.01%, Nasdaq −2.4% on a WSJ report of weak OpenAI sales.",
          src="KRX · Nasdaq · WSJ", cert="CONFIRMED", pin=(-72.0, 42.5)),
     dict(n=6, scene="bitcoin", flag="< $50,000", cont="global", kicker="Markets · Crypto",
          head="Bitcoin falls below $50,000",
@@ -128,7 +128,7 @@ DATE_CHECK = ("Left out as earlier news: the Kyiv strikes (2–3 Dec), Gaza's ox
 TIMELINE = [  # UTC time, event
     ("04:30", "Sydney hits 41.7°C"),
     ("04:30", "RBI lifts rate to 6%"),
-    ("06:30", "KOSPI closes −5.0%"),
+    ("06:30", "KOSPI closes −5.01%"),
     ("13:30", "US jobs: −6,000"),
     ("18:08", "Bitcoin under $50k"),
     ("21:00", "Nasdaq closes −2.4%"),
@@ -136,3 +136,17 @@ TIMELINE = [  # UTC time, event
 LEGEND = [("OFFICIAL", "authority's own figures"), ("CONFIRMED", "two or more outlets"),
           ("REPORTED", "one outlet's account"), ("CLAIM", "one side, unverified")]
 FOOTNOTE = "Drawn illustrations, not photos"
+
+import os as _os
+if _os.environ.get("VARIANT") == "nomap":
+    SHOW_MAP = False
+    BRIEF_COLS = 3
+    BRIEFS[6:6] = [dict(place="Iraq", text="Tens of thousands at Sadr rally in Baghdad", cont="mideast")]
+    BRIEFS += [dict(place="N. Korea", text="Seoul: nuclear submarine nearly built", cont="asia"),
+               dict(place="Burkina Faso", text="Quits mining transparency body", cont="africa"),
+               dict(place="Australia", text="Woolworths hack exposes 14m customers", cont="oceania")]
+    for _i, _b in enumerate(BRIEFS):
+        _b["n"] = str(len(DRAWN) + 1 + _i)
+    BOTTOM_H = 168
+    LEAD_PIC, LEAD_ROW = 110, 278
+    SMALL_PIC, SMALL_ROW = 58, 153
